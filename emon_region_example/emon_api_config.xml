@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<root>
+<!-- EMON API Configuration for Ice Lake Server (Xeon Platinum 8380)
+     Events are a subset of the EDP event list for region-level profiling.
+     Use edp_events_to_xml.py to generate a full EDP config from
+     icelake_server_events.txt if you need all events. -->
+
+    <emon_config>
+        <!-- Fixed counters (always available, no GP counter cost) -->
+        <emon_event>INST_RETIRED.ANY</emon_event>
+        <emon_event>CPU_CLK_UNHALTED.REF_TSC</emon_event>
+        <emon_event>CPU_CLK_UNHALTED.THREAD</emon_event>
+
+        <!-- TMA top-level breakdown -->
+        <emon_event>TOPDOWN.SLOTS:perf_metrics</emon_event>
+
+        <!-- Cache hierarchy -->
+        <emon_event>L1D.REPLACEMENT</emon_event>
+        <emon_event>L2_LINES_IN.ALL</emon_event>
+        <emon_event>MEM_LOAD_RETIRED.L1_HIT</emon_event>
+        <emon_event>MEM_LOAD_RETIRED.L2_HIT</emon_event>
+        <emon_event>MEM_LOAD_RETIRED.L3_HIT</emon_event>
+        <emon_event>MEM_LOAD_RETIRED.L3_MISS</emon_event>
+
+        <!-- Branches -->
+        <emon_event>BR_INST_RETIRED.ALL_BRANCHES</emon_event>
+        <emon_event>BR_MISP_RETIRED.ALL_BRANCHES</emon_event>
+
+        <!-- Memory stalls -->
+        <emon_event>CYCLE_ACTIVITY.STALLS_L1D_MISS</emon_event>
+        <emon_event>CYCLE_ACTIVITY.STALLS_L2_MISS</emon_event>
+        <emon_event>CYCLE_ACTIVITY.STALLS_L3_MISS</emon_event>
+        <emon_event>CYCLE_ACTIVITY.STALLS_MEM_ANY</emon_event>
+
+        <!-- Loads/Stores -->
+        <emon_event>MEM_INST_RETIRED.ALL_LOADS</emon_event>
+        <emon_event>MEM_INST_RETIRED.ALL_STORES</emon_event>
+
+        <duration>0.1</duration>
+        <start_paused>0</start_paused>
+        <output_file>emon_output.dat</output_file>
+        <print_system_time>1</print_system_time>
+        <additional_options>-experimental --driverless</additional_options>
+    </emon_config>
+
+    <!-- User-defined metrics computed from the events above -->
+
+    <metric name="CPI">
+        <event alias="a">CPU_CLK_UNHALTED.THREAD</event>
+        <event alias="b">INST_RETIRED.ANY</event>
+        <formula>a/b</formula>
+    </metric>
+
+    <metric name="IPC">
+        <event alias="a">INST_RETIRED.ANY</event>
+        <event alias="b">CPU_CLK_UNHALTED.THREAD</event>
+        <formula>a/b</formula>
+    </metric>
+
+    <metric name="CPU_UTILIZATION">
+        <event alias="a">CPU_CLK_UNHALTED.REF_TSC</event>
+        <time alias="t">TIME_STAMP_IN_CYCLES</time>
+        <formula>100*a/t</formula>
+    </metric>
+
+    <metric name="BRANCH_MISPREDICT_RATE">
+        <event alias="a">BR_MISP_RETIRED.ALL_BRANCHES</event>
+        <event alias="b">BR_INST_RETIRED.ALL_BRANCHES</event>
+        <formula>100*a/b</formula>
+    </metric>
+
+    <metric name="L3_MISS_RATE">
+        <event alias="miss">MEM_LOAD_RETIRED.L3_MISS</event>
+        <event alias="l1">MEM_LOAD_RETIRED.L1_HIT</event>
+        <event alias="l2">MEM_LOAD_RETIRED.L2_HIT</event>
+        <event alias="l3">MEM_LOAD_RETIRED.L3_HIT</event>
+        <formula>100*miss/(l1+l2+l3+miss)</formula>
+    </metric>
+
+    <metric name="MEMORY_STALL_FRACTION">
+        <event alias="stall">CYCLE_ACTIVITY.STALLS_MEM_ANY</event>
+        <event alias="cyc">CPU_CLK_UNHALTED.THREAD</event>
+        <formula>100*stall/cyc</formula>
+    </metric>
+
+</root>

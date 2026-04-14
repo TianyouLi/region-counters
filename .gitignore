@@ -1,0 +1,15 @@
+# Build artifacts
+*.o
+*.so
+*.a
+
+# Binaries
+perf_event_example/sample_workload
+emon_region_example/sample_workload
+
+# Generated files
+emon_region_example/emon_api_config_full.xml
+emon_region_example/emon_output.dat
+
+# IDE / editor
+.claude/
